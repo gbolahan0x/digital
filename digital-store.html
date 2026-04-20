@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KLAUD STORE — Digital Downloads</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f8f6;
+    --surface: #ffffff;
+    --border: #e8e4df;
+    --text: #1a1814;
+    --muted: #8a8680;
+    --accent: #2d6a4f;
+    --accent-light: #e8f4f0;
+    --tag-bg: #f0ede8;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-hover: 0 4px 12px rgba(0,0,0,0.10), 0 12px 40px rgba(0,0,0,0.07);
+  }
+
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(249,248,246,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 clamp(1.5rem, 5vw, 4rem);
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-link {
+    font-size: 0.82rem; font-weight: 400; color: var(--muted);
+    text-decoration: none; letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  .nav-link:hover { color: var(--text); }
+  .cart-btn {
+    display: flex; align-items: center; gap: 0.45rem;
+    background: var(--text); color: #fff;
+    border: none; cursor: pointer;
+    padding: 0.45rem 1rem; border-radius: 99px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 500;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .cart-btn:hover { background: #333; transform: translateY(-1px); }
+  .cart-count {
+    background: var(--accent); color: #fff;
+    border-radius: 99px; padding: 0 6px;
+    font-size: 0.72rem; font-weight: 600; min-width: 18px;
+    text-align: center; line-height: 18px;
+    display: inline-block;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: clamp(4rem, 10vw, 8rem) clamp(1.5rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem);
+    max-width: 860px;
+    animation: fadeUp 0.7s ease both;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--accent);
+    background: var(--accent-light); padding: 0.3rem 0.75rem;
+    border-radius: 99px; margin-bottom: 1.5rem;
+  }
+  .hero-eyebrow::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    line-height: 1.08; letter-spacing: -0.02em;
+    color: var(--text); margin-bottom: 1.25rem;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.12rem);
+    color: var(--muted); line-height: 1.65;
+    max-width: 520px; font-weight: 300;
+  }
+
+  /* ── FILTERS ── */
+  .filters-bar {
+    padding: 0 clamp(1.5rem, 5vw, 4rem);
+    display: flex; align-items: center; gap: 0.6rem;
+    flex-wrap: wrap; margin-bottom: 2.5rem;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .filter-btn {
+    padding: 0.4rem 1rem; border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; font-weight: 400; cursor: pointer;
+    transition: all 0.18s;
+  }
+  .filter-btn:hover { border-color: var(--text); color: var(--text); }
+  .filter-btn.active {
+    background: var(--text); color: #fff; border-color: var(--text);
+  }
+
+  /* ── GRID ── */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    padding: 0 clamp(1.5rem, 5vw, 4rem) clamp(3rem, 8vw, 6rem);
+    animation: fadeUp 0.7s 0.18s ease both;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: box-shadow 0.25s, transform 0.25s;
+    cursor: pointer;
+    position: relative;
+  }
+  .card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-3px);
+  }
+  .card-cover {
+    width: 100%; aspect-ratio: 16/9;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .card-cover-icon {
+    font-size: 3.5rem; opacity: 0.18;
+    position: absolute; bottom: 12px; right: 16px;
+    line-height: 1;
+  }
+  .card-cover-label {
+    position: absolute; top: 14px; left: 14px;
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 0.28rem 0.65rem;
+    border-radius: 99px; background: rgba(255,255,255,0.22);
+    backdrop-filter: blur(6px); color: rgba(255,255,255,0.9);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .card-cover-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.45rem; line-height: 1.15;
+    color: rgba(255,255,255,0.95);
+    letter-spacing: -0.01em; z-index: 1;
+    padding: 0 1.5rem; text-align: center;
+  }
+  .card-body { padding: 1.25rem 1.4rem 1.4rem; }
+  .card-tags {
+    display: flex; gap: 0.4rem; flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+  .tag {
+    font-size: 0.7rem; font-weight: 500; letter-spacing: 0.04em;
+    background: var(--tag-bg); color: var(--muted);
+    padding: 0.22rem 0.6rem; border-radius: 99px;
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.18rem; line-height: 1.25;
+    color: var(--text); margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+  }
+  .card-desc {
+    font-size: 0.82rem; color: var(--muted);
+    line-height: 1.6; margin-bottom: 1.1rem;
+    font-weight: 300;
+  }
+  .card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-price {
+    font-size: 1.2rem; font-weight: 500; color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .card-price .orig {
+    font-size: 0.82rem; color: var(--muted);
+    text-decoration: line-through; margin-left: 0.4rem;
+    font-weight: 400;
+  }
+  .add-btn {
+    display: flex; align-items: center; gap: 0.35rem;
+    background: var(--accent); color: #fff;
+    border: none; cursor: pointer;
+    padding: 0.5rem 1.1rem; border-radius: 99px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; font-weight: 500;
+    transition: background 0.18s, transform 0.15s;
+  }
+  .add-btn:hover { background: #235c3f; transform: scale(1.03); }
+  .add-btn.added { background: #1a4530; }
+
+  /* ── FEATURED BANNER ── */
+  .featured-banner {
+    margin: 0 clamp(1.5rem, 5vw, 4rem) 2rem;
+    border-radius: 20px;
+    background: var(--text);
+    padding: clamp(2rem, 5vw, 3rem) clamp(2rem, 5vw, 3.5rem);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 2rem; flex-wrap: wrap;
+    animation: fadeUp 0.7s 0.05s ease both;
+  }
+  .featured-left {}
+  .featured-eyebrow {
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+  .featured-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    color: #fff; line-height: 1.12; margin-bottom: 0.75rem;
+    letter-spacing: -0.02em;
+  }
+  .featured-desc {
+    font-size: 0.88rem; color: rgba(255,255,255,0.55);
+    max-width: 400px; line-height: 1.65; font-weight: 300;
+  }
+  .featured-right { text-align: right; }
+  .featured-price {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.8rem; color: #fff; letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .featured-price small {
+    display: block; font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; color: rgba(255,255,255,0.4);
+    font-weight: 300; margin-top: 0.2rem;
+  }
+  .featured-btn {
+    margin-top: 1rem;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: var(--accent); color: #fff;
+    border: none; cursor: pointer;
+    padding: 0.65rem 1.5rem; border-radius: 99px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 500;
+    transition: background 0.18s, transform 0.15s;
+  }
+  .featured-btn:hover { background: #235c3f; transform: translateY(-2px); }
+
+  /* ── CART DRAWER ── */
+  .cart-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.3);
+    z-index: 200; opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: min(420px, 100vw);
+    background: var(--surface);
+    z-index: 300; padding: 2rem;
+    display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.32,0,0.15,1);
+    border-left: 1px solid var(--border);
+  }
+  .cart-drawer.open { transform: translateX(0); }
+  .cart-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+  .cart-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem; letter-spacing: -0.01em;
+  }
+  .close-btn {
+    width: 36px; height: 36px; border-radius: 99px;
+    border: 1px solid var(--border); background: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; color: var(--muted);
+    transition: background 0.18s, color 0.18s;
+  }
+  .close-btn:hover { background: var(--tag-bg); color: var(--text); }
+  .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+  .cart-item {
+    display: flex; gap: 1rem; align-items: center;
+    padding: 0.85rem; border-radius: 12px;
+    background: var(--bg); border: 1px solid var(--border);
+  }
+  .cart-item-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 0.88rem; font-weight: 500; margin-bottom: 0.2rem; }
+  .cart-item-price { font-size: 0.8rem; color: var(--muted); }
+  .remove-item {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 1rem;
+    transition: color 0.18s;
+  }
+  .remove-item:hover { color: #c0392b; }
+  .cart-empty {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: var(--muted); gap: 0.75rem;
+    font-size: 0.88rem; font-weight: 300;
+  }
+  .cart-empty-icon { font-size: 2.5rem; opacity: 0.25; }
+  .cart-footer { border-top: 1px solid var(--border); padding-top: 1.5rem; margin-top: 1.5rem; }
+  .cart-total {
+    display: flex; justify-content: space-between;
+    align-items: baseline; margin-bottom: 1.25rem;
+  }
+  .cart-total span:first-child { font-size: 0.88rem; color: var(--muted); }
+  .cart-total span:last-child {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem; letter-spacing: -0.02em;
+  }
+  .checkout-btn {
+    width: 100%; padding: 0.85rem;
+    background: var(--text); color: #fff;
+    border: none; cursor: pointer;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 500;
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    transition: background 0.18s, transform 0.15s;
+  }
+  .checkout-btn:hover { background: #333; transform: translateY(-1px); }
+  .checkout-note {
+    text-align: center; font-size: 0.73rem; color: var(--muted);
+    margin-top: 0.75rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem clamp(1.5rem, 5vw, 4rem);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap;
+  }
+  .footer-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem; color: var(--text);
+    text-decoration: none;
+  }
+  .footer-brand span { color: var(--accent); }
+  .footer-note { font-size: 0.78rem; color: var(--muted); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: #fff;
+    padding: 0.65rem 1.4rem; border-radius: 99px;
+    font-size: 0.82rem; font-weight: 500;
+    z-index: 999; transition: transform 0.35s cubic-bezier(0.32,0,0.15,1);
+    pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .featured-banner { flex-direction: column; }
+    .featured-right { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">KLAUD<span>.</span></a>
+  <div class="nav-right">
+    <a class="nav-link" href="#">About</a>
+    <a class="nav-link" href="#">FAQ</a>
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Digital Downloads</div>
+  <h1>Tools & templates<br>built for <em>builders</em>.</h1>
+  <p class="hero-sub">Ebooks, starter kits, and design templates made by a developer who ships. Buy once, download instantly, use forever.</p>
+</div>
+
+<!-- FEATURED BANNER -->
+<div class="featured-banner">
+  <div class="featured-left">
+    <div class="featured-eyebrow">⭐ Bundle of the Month</div>
+    <div class="featured-title">Full-Stack SaaS<br>Starter Bundle</div>
+    <p class="featured-desc">Everything in one shot — Flask boilerplate, Stripe integration guide, Railway deploy checklist, and a landing page HTML template. Save 40%.</p>
+  </div>
+  <div class="featured-right">
+    <div class="featured-price">$49 <small>Usually $82</small></div>
+    <button class="featured-btn" onclick="addFeatured()">Get Bundle →</button>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters-bar">
+  <button class="filter-btn active" onclick="filterProducts('all', this)">All</button>
+  <button class="filter-btn" onclick="filterProducts('ebook', this)">Ebooks</button>
+  <button class="filter-btn" onclick="filterProducts('template', this)">Templates</button>
+  <button class="filter-btn" onclick="filterProducts('kit', this)">Starter Kits</button>
+  <button class="filter-btn" onclick="filterProducts('guide', this)">Guides</button>
+</div>
+
+<!-- GRID -->
+<div class="products-grid" id="productsGrid"></div>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+
+<!-- CART DRAWER -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h2>Your Cart</h2>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">
+      <div class="cart-empty-icon">🛍</div>
+      <div>Your cart is empty</div>
+    </div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total</span>
+      <span id="cartTotal">$0</span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">
+      ✦ Checkout with Stripe
+    </button>
+    <div class="checkout-note">Instant delivery · Secure payment · No subscriptions</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  <a class="footer-brand" href="#">KLAUD<span>.</span></a>
+  <div class="footer-note">© 2025 KLAUD INC · Instant digital downloads · All rights reserved</div>
+</footer>
+
+<script>
+const PRODUCTS = [
+  {
+    id: 1, category: 'ebook',
+    title: 'Flask to Production', label: 'Ebook',
+    desc: 'A 60-page guide covering Flask app structure, deployment on Railway, env secrets, and Stripe integration patterns.',
+    price: 19, orig: null,
+    tags: ['Python', 'Flask', 'Backend'],
+    icon: '📘',
+    bg: 'linear-gradient(135deg, #1a1814 0%, #2d3a2e 100%)',
+  },
+  {
+    id: 2, category: 'template',
+    title: 'Dark SaaS HTML Template', label: 'Template',
+    desc: 'Production-ready landing page HTML/CSS for SaaS products. Dark industrial aesthetic, Stripe-ready pricing section.',
+    price: 24, orig: null,
+    tags: ['HTML', 'CSS', 'Landing Page'],
+    icon: '🖤',
+    bg: 'linear-gradient(135deg, #0f0f0f 0%, #1e1e2e 100%)',
+  },
+  {
+    id: 3, category: 'kit',
+    title: 'Next.js Stripe Subscription Kit', label: 'Starter Kit',
+    desc: 'Complete Next.js + Stripe subscription boilerplate: Basic/Pro tiers, monthly/annual billing, 14-day free trial, and webhook handler.',
+    price: 29, orig: 39,
+    tags: ['Next.js', 'Stripe', 'React'],
+    icon: '⚡',
+    bg: 'linear-gradient(135deg, #1a2744 0%, #0a1628 100%)',
+  },
+  {
+    id: 4, category: 'guide',
+    title: 'Email Deliverability Masterclass', label: 'Guide',
+    desc: 'Step-by-step PDF guide on SPF, DKIM, DMARC, PTR records, IP warmup, and bulk email best practices.',
+    price: 15, orig: null,
+    tags: ['Email', 'DNS', 'DevOps'],
+    icon: '📬',
+    bg: 'linear-gradient(135deg, #1f2937 0%, #374151 100%)',
+  },
+  {
+    id: 5, category: 'template',
+    title: 'E-Commerce HTML/CSS Kit', label: 'Template',
+    desc: 'Clean, minimal product page template with cart, checkout flow, and mobile-first design. Vanilla JS, no dependencies.',
+    price: 18, orig: null,
+    tags: ['HTML', 'CSS', 'E-Commerce'],
+    icon: '🛍',
+    bg: 'linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%)',
+  },
+  {
+    id: 6, category: 'kit',
+    title: 'Python Automation Starter Kit', label: 'Starter Kit',
+    desc: 'Pre-built scripts for web scraping, data pipelines, PDF generation, and bulk email — structured for Upwork delivery.',
+    price: 22, orig: 30,
+    tags: ['Python', 'Automation', 'Data'],
+    icon: '🐍',
+    bg: 'linear-gradient(135deg, #3b1f5e 0%, #1e0a3c 100%)',
+  },
+];
+
+let cart = [];
+
+function renderProducts(list) {
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = list.map(p => `
+    <div class="card" data-id="${p.id}" data-cat="${p.category}">
+      <div class="card-cover" style="background:${p.bg}">
+        <span class="card-cover-icon">${p.icon}</span>
+        <span class="card-cover-label">${p.label}</span>
+        <div class="card-cover-title">${p.title}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        <div class="card-title">${p.title}</div>
+        <p class="card-desc">${p.desc}</p>
+        <div class="card-footer">
+          <div class="card-price">
+            $${p.price}
+            ${p.orig ? `<span class="orig">$${p.orig}</span>` : ''}
+          </div>
+          <button class="add-btn" id="btn-${p.id}" onclick="addToCart(${p.id})">
+            + Add
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(cat, el) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = cat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === cat);
+  renderProducts(filtered);
+}
+
+function addToCart(id) {
+  const product = PRODUCTS.find(p => p.id === id);
+  if (!product) return;
+  if (cart.find(c => c.id === id)) {
+    showToast('Already in cart!');
+    return;
+  }
+  cart.push(product);
+  updateCartUI();
+  const btn = document.getElementById(`btn-${id}`);
+  if (btn) { btn.textContent = '✓ Added'; btn.classList.add('added'); }
+  showToast(`"${product.title}" added to cart`);
+}
+
+function addFeatured() {
+  const bundle = { id: 99, title: 'Full-Stack SaaS Starter Bundle', price: 49, icon: '📦', category: 'bundle' };
+  if (cart.find(c => c.id === 99)) { showToast('Bundle already in cart!'); return; }
+  cart.push(bundle);
+  updateCartUI();
+  showToast('Bundle added to cart!');
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  updateCartUI();
+  // Reset button
+  const btn = document.getElementById(`btn-${id}`);
+  if (btn) { btn.textContent = '+ Add'; btn.classList.remove('added'); }
+}
+
+function updateCartUI() {
+  const count = cart.length;
+  document.getElementById('cartCount').textContent = count;
+  const total = cart.reduce((s, c) => s + c.price, 0);
+  document.getElementById('cartTotal').textContent = `$${total}`;
+  const container = document.getElementById('cartItems');
+  if (count === 0) {
+    container.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🛍</div><div>Your cart is empty</div></div>`;
+  } else {
+    container.innerHTML = cart.map(c => `
+      <div class="cart-item">
+        <div class="cart-item-icon" style="background:#f0ede8">${c.icon || '📦'}</div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${c.title}</div>
+          <div class="cart-item-price">$${c.price}</div>
+        </div>
+        <button class="remove-item" onclick="removeFromCart(${c.id})">✕</button>
+      </div>
+    `).join('');
+  }
+}
+
+function toggleCart() {
+  document.getElementById('cartDrawer').classList.toggle('open');
+  document.getElementById('cartOverlay').classList.toggle('open');
+}
+
+function checkout() {
+  if (cart.length === 0) { showToast('Add something to your cart first!'); return; }
+  showToast('Redirecting to Stripe checkout…');
+  // Stripe integration point
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Init
+renderProducts(PRODUCTS);
+</script>
+</body>
+</html>
